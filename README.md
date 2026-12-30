@@ -1,6 +1,8 @@
 BlazorSQLExample
 
-This is a personal research/educational project to learn Blazor development using .NET 8. The application has been configured to utilize a SQL Server 2022 instance running from a local Docker container.
+This is a personal research/educational project to learn Blazor development using .NET 10. The application has been configured to utilize a SQL Server 2022 instance running from a local Docker container.
+
+See the [.NET 10 migration and verification notes](docs/burst-61b1-dotnet-10.md).
 
 I have been using this project to:
 
