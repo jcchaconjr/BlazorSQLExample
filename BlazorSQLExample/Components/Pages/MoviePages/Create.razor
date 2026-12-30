@@ -46,7 +46,9 @@
 @code {
 
     [SupplyParameterFromForm]
-    public Movie Movie { get; set; } = new();
+    public Movie Movie { get; set; } = default!;
+
+    protected override void OnInitialized() => Movie ??= new();
 
     // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD
     public async Task AddMovie()
