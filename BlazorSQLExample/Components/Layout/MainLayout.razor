@@ -1,6 +1,7 @@
 ﻿@inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
-<div class="page">
+<div class="page" data-enhance-nav="@EnhanceNavigation">
     <div class="sidebar">
         <NavMenu />
     </div>
@@ -15,6 +16,11 @@
         </article>
     </main>
 </div>
+
+@code {
+    private string? EnhanceNavigation => new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/').Equals(
+        "/chronometra", StringComparison.OrdinalIgnoreCase) ? "false" : null;
+}
 
 <div id="blazor-error-ui">
     An unhandled error has occurred.

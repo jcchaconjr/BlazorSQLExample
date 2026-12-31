@@ -1,0 +1,22 @@
+@page "/chronometra"
+@attribute [ExcludeFromInteractiveRouting]
+@using BlazorSQLExample.Client
+@inject PrivateChronoMetra PrivateDemo
+@inject NavigationManager Navigation
+
+@if (PrivateDemo.Enabled)
+{
+    <PageTitle>ChronoMetra</PageTitle>
+    <h1 class="mb-3">ChronoMetra</h1>
+    <ChronoMetraInstruments @rendermode="@(new InteractiveWebAssemblyRenderMode(prerender: false))" />
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!PrivateDemo.Enabled)
+        {
+            Navigation.NotFound();
+        }
+    }
+}

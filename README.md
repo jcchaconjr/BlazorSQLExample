@@ -18,3 +18,5 @@ Credits to:
 - The .NET tutorial series on "Blazor Development for Beginners" for the Movie sample page and base project to work off of. This page was created as presented so that I could follow along with the video series and understand the components
 
 -JC
+
+[Run the owner-local ChronoMetra consumer](docs/burst-61b2-chronometra-consumer.md).

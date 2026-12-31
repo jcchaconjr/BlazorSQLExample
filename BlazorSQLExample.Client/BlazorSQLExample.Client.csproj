@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <WasmEnableHotReload>false</WasmEnableHotReload>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CHRONOMETRA_STAGE)' != ''">
+    <Reference Include="ChronoMetra.Browser" HintPath="$(CHRONOMETRA_STAGE)/managed/ChronoMetra.Browser.dll" />
+    <Reference Include="ChronoMetra.Core" HintPath="$(CHRONOMETRA_STAGE)/managed/ChronoMetra.Core.dll" />
+    <TrimmerRootDescriptor Include="$(CHRONOMETRA_STAGE)/managed/BrowserExports.xml" />
+  </ItemGroup>
+
+  <Target Name="CheckPrivateChronometerReferences" BeforeTargets="ResolveAssemblyReferences"
+          Condition="'$(CHRONOMETRA_STAGE)' != ''">
+    <Error Condition="!Exists('$(CHRONOMETRA_STAGE)/ready')"
+           Text="The private ChronoMetra stage is incomplete. Run tools/Start-PrivateChronoMetra.ps1." />
+  </Target>
+</Project>

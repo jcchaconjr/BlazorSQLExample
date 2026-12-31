@@ -1,0 +1,16 @@
+<button id="toggle-chronometer-peer" class="btn btn-outline-secondary mb-3" @onclick="TogglePeer">
+    @(_showPeer ? "Remove instrument B" : "Add instrument B")
+</button>
+<div class="chronometra-instruments">
+    <ChronometerHost Id="instrument-a" Title="Instrument A" Kind="classic" />
+    @if (_showPeer)
+    {
+        <ChronometerHost Id="instrument-b" Title="Instrument B" Kind="modern" />
+    }
+</div>
+
+@code {
+    private bool _showPeer = true;
+
+    private void TogglePeer() => _showPeer = !_showPeer;
+}

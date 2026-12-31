@@ -1,0 +1,6 @@
+<Project>
+  <Target Name="BlockPrivateChronoMetraPublish" BeforeTargets="PrepareForPublish;Publish"
+          Condition="'$(CHRONOMETRA_STAGE)' != ''">
+    <Error Text="The owner-local ChronoMetra build is for loopback development only and cannot be published." />
+  </Target>
+</Project>
