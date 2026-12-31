@@ -1,0 +1,78 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+<section class="chronometra-instrument card card-body mb-3" id="@Id" aria-labelledby="@HeadingId">
+    <h2 class="h5" id="@HeadingId">@Title</h2>
+    <div @ref="_host"></div>
+    @if (_error is not null)
+    {
+        <p class="text-danger" role="alert">@_error</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+
+    private string HeadingId => Id + "-heading";
+    private ElementReference _host;
+    private IJSObjectReference? _instrument;
+    private string? _error;
+    private bool _disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            var moduleUri = Navigation.ToAbsoluteUri("chronometra-host.js");
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", moduleUri.AbsoluteUri);
+            if (_disposed)
+            {
+                return;
+            }
+
+            var instrument = await module.InvokeAsync<IJSObjectReference?>("mountInstrumentHost", _host, Kind);
+            if (instrument is not null && _disposed)
+            {
+                await RetireAsync(instrument);
+            }
+            else
+            {
+                _instrument = instrument;
+            }
+        }
+        catch (JSException error) when (!_disposed)
+        {
+            _error = error.Message;
+            StateHasChanged();
+        }
+        catch (JSException) when (_disposed)
+        {
+            // Navigation can retire the host while interop is pending.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_instrument is not null)
+        {
+            await RetireAsync(_instrument);
+        }
+    }
+
+    private static async ValueTask RetireAsync(IJSObjectReference instrument)
+    {
+        await using (instrument)
+        {
+            await instrument.InvokeVoidAsync("dispose");
+        }
+    }
+}

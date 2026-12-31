@@ -1,0 +1,44 @@
+.chronometra-instruments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.chronometra-instrument {
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.chronometra-instrument .viewport {
+    max-width: 100%;
+    overflow: hidden;
+    resize: both;
+    background: #101418;
+}
+
+.chronometra-instrument fieldset {
+    border: 1px solid var(--bs-border-color);
+    padding: .5rem;
+    margin: .75rem 0;
+}
+
+.chronometra-instrument .row {
+    margin: 0;
+    gap: .35rem;
+}
+
+.chronometra-instrument .row > * {
+    width: auto;
+    max-width: 100%;
+}
+
+.chronometra-instrument button[data-action="startStop"],
+.chronometra-instrument button[data-action="lapReset"] {
+    touch-action: manipulation;
+}
+
+.chronometra-instrument .error {
+    color: var(--bs-danger-text-emphasis, #a02323);
+}

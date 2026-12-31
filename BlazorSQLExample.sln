@@ -5,6 +5,8 @@ VisualStudioVersion = 17.9.34607.119
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BlazorSQLExample", "BlazorSQLExample\BlazorSQLExample.csproj", "{927AC2CD-D937-407D-8A40-21E972A4E17A}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BlazorSQLExample.Client", "BlazorSQLExample.Client\BlazorSQLExample.Client.csproj", "{EB38785A-2751-46E2-84E9-6D34465F81B8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{927AC2CD-D937-407D-8A40-21E972A4E17A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{927AC2CD-D937-407D-8A40-21E972A4E17A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{927AC2CD-D937-407D-8A40-21E972A4E17A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EB38785A-2751-46E2-84E9-6D34465F81B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB38785A-2751-46E2-84E9-6D34465F81B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB38785A-2751-46E2-84E9-6D34465F81B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB38785A-2751-46E2-84E9-6D34465F81B8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

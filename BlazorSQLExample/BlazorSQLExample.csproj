@@ -7,7 +7,13 @@
     <UserSecretsId>aspnet-BlazorSQLExample-03f32cc9-9f04-42fe-87bf-5cc9773edddc</UserSecretsId>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(CHRONOMETRA_STAGE)' != ''">
+    <DefineConstants>$(DefineConstants);PRIVATE_CHRONOMETRA</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
+    <ProjectReference Include="../BlazorSQLExample.Client/BlazorSQLExample.Client.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Components.QuickGrid.EntityFrameworkAdapter" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />

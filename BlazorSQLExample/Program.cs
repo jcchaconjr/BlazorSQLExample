@@ -1,4 +1,5 @@
-﻿using BlazorSQLExample.Components;
+﻿using BlazorSQLExample;
+using BlazorSQLExample.Components;
 using BlazorSQLExample.Components.Account;
 using BlazorSQLExample.Data;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -8,9 +9,13 @@ using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+var privateChronoMetra = PrivateChronoMetra.Load(builder.Environment);
+builder.Services.AddSingleton(privateChronoMetra);
+var razorComponents = builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+if (privateChronoMetra.Enabled)
+{
+    razorComponents.AddInteractiveWebAssemblyComponents();
+}
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityUserAccessor>();
@@ -39,6 +44,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.Requ
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 var app = builder.Build();
+privateChronoMetra.Configure(app);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -57,8 +63,12 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAntiforgery();
 
-app.MapRazorComponents<App>()
-   .AddInteractiveServerRenderMode();
+var razorEndpoints = app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+if (privateChronoMetra.Enabled)
+{
+    app.MapStaticAssets();
+    razorEndpoints.AddInteractiveWebAssemblyRenderMode();
+}
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
