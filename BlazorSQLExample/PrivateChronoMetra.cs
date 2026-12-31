@@ -8,7 +8,7 @@ internal sealed class PrivateChronoMetra(string? stage)
 
     private static readonly string[] ModuleFiles =
     [
-        "blazor-reference.js", "browser-client.js", "browser-surface.js", "chronometra.js",
+        "browser-client.js", "browser-surface.js", "chronometra.js",
         "demo-resources.js", "foreground-deadline.js", "reference-instrument.js", "render-lane.js",
         "render-protocol.js", "resource-selection.js", "storage-budget.js"
     ];

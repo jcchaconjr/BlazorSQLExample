@@ -25,7 +25,7 @@ check(privatePage.includes('"type":"webassembly"') && !privatePage.includes('"ty
 check((await get(publicOrigin, '/')).includes('"type":"server"') &&
     !(await get(publicOrigin, '/')).includes('href="chronometra"'), 'Public build keeps Interactive Server and omits private navigation');
 const privatePaths = [
-    '/private-chronometra/blazor-reference.js', '/private-chronometra/worker/render-worker.js',
+    '/private-chronometra/chronometra.js', '/private-chronometra/worker/render-worker.js',
     '/browser-resources/catalog.json', '/owner-compact/coverage.a8'
 ];
 for (const path of ['/chronometra', ...privatePaths]) {
@@ -34,7 +34,7 @@ for (const path of ['/chronometra', ...privatePaths]) {
 for (const path of privatePaths) {
     assert.equal((await html(origin, path, { method: 'HEAD' })).status, 200, path);
 }
-for (const path of ['/browser-resources/references.json', '/owner-compact/other.a8', '/private-chronometra/worker/appsettings.json']) {
+for (const path of ['/private-chronometra/blazor-reference.js', '/browser-resources/references.json', '/owner-compact/other.a8', '/private-chronometra/worker/appsettings.json']) {
     assert.equal((await html(origin, path)).status, 404, path);
 }
 assert.equal((await html(origin, privatePaths[2], { method: 'POST' })).status, 405);
@@ -62,6 +62,11 @@ let socket;
 let id = 0;
 const pending = new Map();
 const errors = [];
+const consoleErrors = [];
+let paused;
+const assertFooterHidden = async label => check(
+    await run('getComputedStyle(document.getElementById("blazor-error-ui")).display === "none"'),
+    label + ' leaves the footer error bar hidden');
 const workers = new Map();
 let serverConnections = 0;
 let serverFrames = 0;
@@ -106,6 +111,10 @@ try {
             else response?.resolve(message.result);
         }
         const data = message.params;
+        if (message.method === 'Fetch.requestPaused') paused = data.requestId;
+        if (message.method === 'Runtime.consoleAPICalled' && data.type === 'error') {
+            consoleErrors.push(data.args.map(entry => entry.value ?? entry.description).join(' '));
+        }
         if (message.method === 'Runtime.exceptionThrown') errors.push(data.exceptionDetails.exception?.description ?? data.exceptionDetails.text);
         if (message.method === 'Network.webSocketCreated' && new URL(data.url).pathname === '/_blazor') serverConnections++;
         if (message.method === 'Network.webSocketFrameReceived') serverFrames++;
@@ -122,7 +131,18 @@ try {
     await call('Page.navigate', { url: new URL('/', origin).href });
     await until(async () => serverFrames >= 3 && await run('!!document.querySelector(\'a[href="chronometra"]\')'), 'Interactive Server landing page not ready');
     await run('window.sandboxServerDocument = true');
+    await call('Fetch.enable', { patterns: [{ urlPattern: '*/browser-resources/catalog.json' }] });
     await click('a[href="chronometra"]');
+    await until(() => paused, 'Initial catalog request was not held');
+    check(await run('!!document.querySelector(\'a[href="chronometra"] [aria-hidden="true"] svg.bi-stopwatch-fill\')'),
+    'ChronoMetra navigation displays the decorative Bootstrap stopwatch icon');
+    await click('#toggle-chronometer-peer');
+    await until(() => run('!document.querySelector("#instrument-b")'), 'Pending peer host was not removed');
+    await call('Fetch.continueRequest', { requestId: paused });
+    await call('Fetch.disable');
+    await until(async () => isReady((await state())[0], 'classic'), 'A did not finish loading after B was removed');
+    await assertFooterHidden('Removing B while the catalog is pending');
+    await click('#toggle-chronometer-peer');
     let initial;
     await until(async () => {
         initial = await state();
@@ -192,6 +212,24 @@ try {
     check(workers.size === 1 && await run('savedSandboxRuntime === getDotnetRuntime(0) && !getDotnetRuntime(1)') &&
         (await state())[0].lap === stoppedLap && !(await state())[1].lap, 'Peer recreation reuses the runtime and starts a fresh session');
 
+    await assertFooterHidden('Removing and adding a ready B');
+    paused = undefined;
+    await call('Fetch.enable', { patterns: [{ urlPattern: '*/browser-resources/stronger.json' }] });
+    await select('instrument-b', 'glow', '4');
+    await click(action('instrument-b', 'apply'));
+    await until(() => paused, 'New Compact glow request was not held');
+    await click('#toggle-chronometer-peer');
+    await until(() => run('!document.querySelector("#instrument-b")'), 'B was not removed during acquisition');
+    await call('Fetch.disable');
+    await assertFooterHidden('Removing B while glow acquisition is pending');
+    check((await state())[0].lap === stoppedLap, 'Pending B removal preserves A’s lap history');
+    for (let cycle = 0; cycle < 3; cycle++) {
+        await click('#toggle-chronometer-peer');
+        await until(async () => isReady((await state())[1], 'modern'), 'B did not recreate');
+        await click('#toggle-chronometer-peer');
+        await until(() => run('!document.querySelector("#instrument-b")'), 'B did not retire');
+        await assertFooterHidden('Repeated peer removal ' + (cycle + 1));
+    }
     const previousWorker = workers.keys().next().value;
     await click('a[href="Account/Login"]');
     await until(() => run('location.pathname === "/Account/Login" && !document.querySelector("#instrument-a") && !!document.querySelector("input[name=__RequestVerificationToken]")'),
@@ -209,12 +247,12 @@ try {
     await until(async () => isReady((await state())[0], 'classic') && isReady((await state())[1], 'modern'), 'ChronoMetra did not return');
     check(workers.size === 1 && (await state()).every(entry => !entry.lap) && await run('!window.savedSandboxRuntime && !getDotnetRuntime(1)'),
         'Account and Interactive Server navigation retires the old document; return creates fresh independent sessions');
-    check(errors.length === 0, 'No uncaught browser exceptions');
-    const result = { checks, contract, serverConnections, renderingWorkerTargets: workers.size, initial };
+    check(errors.length === 0 && consoleErrors.length === 0, 'No uncaught exceptions or Blazor console errors');
+    const result = { checks, consoleErrors, contract, serverConnections, renderingWorkerTargets: workers.size, initial };
     if (output) await writeFile(output, JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result, null, 2));
 } catch (error) {
-    console.error(JSON.stringify({ checks, errors, workerUrls: [...workers.values()], state: await state().catch(() => null) }, null, 2));
+    console.error(JSON.stringify({ checks, errors, consoleErrors, workerUrls: [...workers.values()], state: await state().catch(() => null) }, null, 2));
     throw error;
 } finally {
     socket?.close();

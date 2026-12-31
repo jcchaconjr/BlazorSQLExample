@@ -39,7 +39,7 @@ if (!(Test-Path -LiteralPath $stamp -PathType Leaf)) {
     $assets = Join-Path $stage 'assets'
     New-Item -ItemType Directory -Force -Path $source, $managed, $assets | Out-Null
     $archive = Join-Path $source 'source.tar'
-    git -C $reference archive --format=tar "--output=$archive" $revision -- src/ChronoMetra.Browser src/ChronoMetra.Browser.Worker src/ChronoMetra.Core samples/ChronoMetra.Browser.BlazorDemo/wwwroot/blazor-reference.js samples/ChronoMetra.Browser.Demo/wwwroot/demo-resources.js samples/ChronoMetra.Browser.Demo/wwwroot/reference-instrument.js
+    git -C $reference archive --format=tar "--output=$archive" $revision -- src/ChronoMetra.Browser src/ChronoMetra.Browser.Worker src/ChronoMetra.Core samples/ChronoMetra.Browser.Demo/wwwroot/demo-resources.js samples/ChronoMetra.Browser.Demo/wwwroot/reference-instrument.js
     if ($LASTEXITCODE -ne 0) { throw 'Could not stage the approved ChronoMetra browser sources.' }
     tar.exe -xf $archive -C $source
     if ($LASTEXITCODE -ne 0) { throw 'Could not extract the staged ChronoMetra sources.' }
@@ -51,7 +51,6 @@ if (!(Test-Path -LiteralPath $stamp -PathType Leaf)) {
 
     Copy-Item -LiteralPath (Join-Path $source 'src/ChronoMetra.Browser/BrowserExports.xml') -Destination $managed
     Copy-Item -Path (Join-Path $source 'src/ChronoMetra.Browser/wwwroot/*.js') -Destination $assets
-    Copy-Item -LiteralPath (Join-Path $source 'samples/ChronoMetra.Browser.BlazorDemo/wwwroot/blazor-reference.js') -Destination $assets
     foreach ($name in @('demo-resources.js', 'reference-instrument.js')) {
         Copy-Item -LiteralPath (Join-Path $source "samples/ChronoMetra.Browser.Demo/wwwroot/$name") -Destination $assets
     }

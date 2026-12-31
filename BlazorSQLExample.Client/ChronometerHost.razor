@@ -31,14 +31,14 @@
 
         try
         {
-            var moduleUri = Navigation.ToAbsoluteUri("private-chronometra/blazor-reference.js");
+            var moduleUri = Navigation.ToAbsoluteUri("chronometra-host.js");
             await using var module = await JS.InvokeAsync<IJSObjectReference>("import", moduleUri.AbsoluteUri);
             if (_disposed)
             {
                 return;
             }
 
-            var instrument = await module.InvokeAsync<IJSObjectReference?>("mountReference", _host, Kind);
+            var instrument = await module.InvokeAsync<IJSObjectReference?>("mountInstrumentHost", _host, Kind);
             if (instrument is not null && _disposed)
             {
                 await RetireAsync(instrument);
